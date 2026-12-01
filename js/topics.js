@@ -24,6 +24,7 @@ const TOPICS = [
   { id: 'kindergarten', scene: 'daily', icon: 'ri-parent-line', hue: 330, name: { zh: '幼儿园老师', en: 'Kindergarten Teacher' } },
   { id: 'nutritionist', scene: 'daily', icon: 'ri-leaf-line', hue: 120, name: { zh: '营养师', en: 'Nutritionist' } },
   { id: 'teamwork', scene: 'business', icon: 'ri-team-line', hue: 200, name: { zh: '项目协作', en: 'Teamwork' } },
+  { id: 'standup', scene: 'business', icon: 'ri-presentation-line', hue: 90, name: { zh: '周会汇报', en: 'Weekly Meeting' } },
   { id: 'office-move', scene: 'business', icon: 'ri-building-2-line', hue: 220, name: { zh: '办公室搬迁', en: 'Office Move' } },
   { id: 'strategy', scene: 'business', icon: 'ri-line-chart-line', hue: 36, name: { zh: '战略研讨', en: 'Strategy' } },
   { id: 'it', scene: 'it', icon: 'ri-terminal-box-line', hue: 172, name: { zh: '研发日常', en: 'Engineering' } },
