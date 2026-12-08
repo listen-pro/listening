@@ -7,7 +7,7 @@
   // are collected under a generated "other" topic so they never disappear.
   const LEVELS = ['elementary', 'intermediate', 'advanced'];
   const LEVEL_CEFR = { elementary: 'A1–A2', intermediate: 'B1–B2', advanced: 'C1–C2' };
-  const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5];
+  const SPEEDS = [0.5, 0.75, 0.85, 1, 1.25, 1.5];
   const FONT_MIN = 14;
   const FONT_MAX = 26;
 
@@ -112,7 +112,7 @@
       unitSentences: n => `${n} ${n === 1 ? 'sentence' : 'sentences'}`,
       unitTopics: n => `${n} topics`,
       speedTitle: "Speed",
-      speedNames: { 0.5: "Very slow", 0.75: "Slow", 1: "Normal", 1.25: "Fast", 1.5: "Very fast" },
+      speedNames: { 0.5: "Very slow", 0.75: "Slow", 0.85: "Slightly slow", 1: "Normal", 1.25: "Fast", 1.5: "Very fast" },
       speedNext: v => `${v}× from the next sentence`,
       modeTitle: "Playback", sequential: "Play in order", sequentialDesc: "Each line once, then the next",
       loopTimes: n => `Repeat each line ×${n}`, loopForever: "Repeat one forever",
@@ -192,7 +192,7 @@
       unitSentences: n => `${n} 句`,
       unitTopics: n => `${n} 个话题`,
       speedTitle: "语速",
-      speedNames: { 0.5: "很慢", 0.75: "慢速", 1: "正常", 1.25: "稍快", 1.5: "很快" },
+      speedNames: { 0.5: "很慢", 0.75: "慢速", 0.85: "稍慢", 1: "正常", 1.25: "稍快", 1.5: "很快" },
       speedNext: v => `${v}× 从下一句开始生效`,
       modeTitle: "播放方式", sequential: "顺序播放", sequentialDesc: "每句读一遍，接着下一句",
       loopTimes: n => `单句循环 ${n} 遍`, loopForever: "单句无限循环",
