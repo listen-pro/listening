@@ -70,6 +70,18 @@ function buildClearEnglishSpeechText(text) {
     .replace(/\s*[—-]\s*/g, ', ');
 }
 
+// Edge neural voices link separate words. These topics insert a comma between
+// words so beginners hear each word. The on-screen sentence is unchanged.
+const SEPARATE_WORD_TOPICS = new Set(['first-day']);
+
+function separateWordsForLearners(text) {
+  return buildClearEnglishSpeechText(text)
+    .split(/\s+/)
+    .map(part => (/[.!?,;:]$/.test(part) ? part : `${part},`))
+    .join(' ')
+    .replace(/,\s*([,.!?;:])/g, '$1');
+}
+
 function escapeXml(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -184,7 +196,7 @@ class VoiceLane {
       try {
         await this.connect();
         const { audioStream } = this.client.toStream(escapeXml(job.text), {
-          rate: 1,
+          rate: job.rate || 1,
           pitch: '+0Hz',
           volume: 100
         });
@@ -236,17 +248,21 @@ async function main() {
   const jobs = [];
 
   for (const sentence of selected) {
+    const separateWords = SEPARATE_WORD_TOPICS.has(sentence.topic);
+    const speechRate = separateWords ? 0.85 : 1;
     jobs.push({
       id: `en-us-${sentence.id}`,
       voice: voiceFor('en-us', sentence),
-      text: englishText(sentence, 'us'),
+      text: separateWords ? separateWordsForLearners(englishText(sentence, 'us')) : englishText(sentence, 'us'),
+      rate: speechRate,
       output: path.join(AUDIO_ROOT, 'en-us', `${sentence.id}.m4a`),
       mark: () => catalog['en-us'].add(String(sentence.id))
     });
     jobs.push({
       id: `en-gb-${sentence.id}`,
       voice: voiceFor('en-gb', sentence),
-      text: englishText(sentence, 'uk'),
+      text: separateWords ? separateWordsForLearners(englishText(sentence, 'uk')) : englishText(sentence, 'uk'),
+      rate: speechRate,
       output: path.join(AUDIO_ROOT, 'en-gb', `${sentence.id}.m4a`),
       mark: () => catalog['en-gb'].add(String(sentence.id))
     });
