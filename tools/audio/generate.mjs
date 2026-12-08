@@ -13,21 +13,27 @@ const TMP_ROOT = path.join(ROOT, 'tools/audio/.tmp');
 const VOICES = {
   'en-us-m': 'en-US-AndrewNeural',
   'en-us-f': 'en-US-JennyNeural',
+  'en-us-f2': 'en-US-AriaNeural',
   'en-gb-m': 'en-GB-RyanNeural',
   'en-gb-f': 'en-GB-SoniaNeural',
+  'en-gb-f2': 'en-GB-LibbyNeural',
   'zh-m': 'zh-CN-YunyangNeural',
-  'zh-f': 'zh-CN-XiaoxuanNeural'
+  'zh-f': 'zh-CN-XiaoxuanNeural',
+  'zh-f2': 'zh-CN-XiaoxiaoNeural'
 };
 
 function speakerRole(sentence) {
   const text = sentence.text || '';
   const cn = sentence.cn || '';
-  const match = text.match(/^\s*([AB])\s*[:：]/) || cn.match(/^\s*([AB])\s*[:：]/);
+  const match = text.match(/^\s*([ABC])\s*[:：]/) || cn.match(/^\s*([ABC])\s*[:：]/);
   return match ? match[1] : 'B';
 }
 
 function voiceFor(lang, sentence) {
-  return `${lang}-${speakerRole(sentence) === 'A' ? 'm' : 'f'}`;
+  const role = speakerRole(sentence);
+  if (role === 'A') return `${lang}-m`;
+  if (role === 'C') return `${lang}-f2`;
+  return `${lang}-f`;
 }
 
 const limitArg = process.argv.indexOf('--limit');

@@ -486,6 +486,12 @@
     return match ? match[1] : '';
   }
 
+  function speakerSide(speaker) {
+    if (speaker === 'B') return 'b';
+    if (speaker === 'C') return 'c';
+    return 'a';
+  }
+
   let toastTimer = null;
   function showToast(message, icon, duration = 1800) {
     if (!toastEl) return;
@@ -813,7 +819,7 @@
     const text = stripSpeakerLabel(s.text);
     const revealed = isActive && isRevealed(s);
     const mine = isMyLine(s);
-    li.className = `msg side-${speaker === 'B' ? 'b' : 'a'}${isActive ? ' active' : ''}${revealed ? ' revealed' : ''}${mine ? ' mine' : ''}`;
+    li.className = `msg side-${speakerSide(speaker)}${isActive ? ' active' : ''}${revealed ? ' revealed' : ''}${mine ? ' mine' : ''}`;
     li.dataset.index = index;
     const avatar = `<span class="msg-avatar" aria-hidden="true">${speaker || '•'}</span>`;
     if (!isActive) {
@@ -1050,6 +1056,7 @@
     const speaker = speakerOf(s.text) || 'A';
     const text = stripSpeakerLabel(s.text);
     panel.classList.toggle('side-b', speaker === 'B');
+    panel.classList.toggle('side-c', speaker === 'C');
     $('npAvatar').textContent = speaker;
     $('npWho').textContent = isMyLine(s) ? `${t('speaker')(speaker)} · ${t('roleYourLine')}` : t('speaker')(speaker);
     panel.classList.toggle('is-mine', isMyLine(s));
@@ -1242,10 +1249,10 @@
     return accent === 'uk' ? 'en-gb' : 'en-us';
   }
   function englishSrc(sentence, accent = state.accent) {
-    return `audio/${accentDir(accent)}/${sentence.id}.m4a?v=4`;
+    return `audio/${accentDir(accent)}/${sentence.id}.m4a?v=5`;
   }
   function chineseSrc(sentence) {
-    return `audio/zh/${sentence.id}.m4a?v=4`;
+    return `audio/zh/${sentence.id}.m4a?v=5`;
   }
   // Recorded single-word clip for the word card, or null when it was never generated.
   function wordClipSrc(word, accent = state.accent) {

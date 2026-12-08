@@ -545,6 +545,11 @@ body.popup-open .convo {
   color: var(--accent);
 }
 
+.side-c .msg-avatar {
+  background: rgba(245, 165, 36, 0.18);
+  color: #e0941a;
+}
+
 .msg-bubble {
   position: relative;
   max-width: 82%;
@@ -2917,10 +2922,15 @@ button.stat-tile:active {
     box-shadow: 0 8px 18px -8px var(--primary-glow);
   }
 
-  .now-panel.side-b .np-avatar {
-    background: var(--b-grad);
-    box-shadow: 0 8px 18px -8px rgba(44, 182, 125, 0.6);
-  }
+.now-panel.side-b .np-avatar {
+  background: var(--b-grad);
+  box-shadow: 0 8px 18px -8px rgba(44, 182, 125, 0.6);
+}
+
+.now-panel.side-c .np-avatar {
+  background: linear-gradient(135deg, #f5a524, #e07a3d);
+  box-shadow: 0 8px 18px -8px rgba(224, 122, 61, 0.6);
+}
 
   .np-who {
     min-width: 0;
