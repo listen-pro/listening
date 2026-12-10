@@ -32,7 +32,6 @@ const TOPICS = [
   { id: 'upward-feedback', scene: 'business', icon: 'ri-feedback-line', hue: 18, name: { zh: '向上反馈', en: 'Upward Feedback' } },
   { id: 'first-day', scene: 'business', icon: 'ri-door-open-line', hue: 138, name: { zh: '入职报到', en: 'First Day' } },
   { id: 'office-move', scene: 'business', icon: 'ri-building-2-line', hue: 220, name: { zh: '办公室搬迁', en: 'Office Move' } },
-  { id: 'company', scene: 'business', icon: 'ri-building-2-line', hue: 78, name: { zh: '公司介绍', en: 'Company' } },
   { id: 'strategy', scene: 'business', icon: 'ri-line-chart-line', hue: 36, name: { zh: '战略研讨', en: 'Strategy' } },
   { id: 'it', scene: 'it', icon: 'ri-terminal-box-line', hue: 172, name: { zh: '研发日常', en: 'Engineering' } },
   { id: 'onboarding', scene: 'it', icon: 'ri-user-add-line', hue: 128, name: { zh: '新人入职', en: 'Onboarding' } },

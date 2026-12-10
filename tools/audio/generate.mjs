@@ -40,7 +40,6 @@ const limitArg = process.argv.indexOf('--limit');
 const LIMIT = limitArg >= 0 ? Number(process.argv[limitArg + 1]) : Infinity;
 const topicArg = process.argv.indexOf('--topic');
 const TOPIC = topicArg >= 0 ? process.argv[topicArg + 1] : '';
-const FORCE_EN = process.argv.includes('--force');
 
 function loadSentences() {
   const src = fs.readFileSync(path.join(ROOT, 'js/data.js'), 'utf8');
@@ -75,19 +74,6 @@ function buildClearEnglishSpeechText(text) {
     .replace(/([,;:])\s*/g, '$1 ')
     .replace(/([.!?])\s*/g, '$1 ')
     .replace(/\s*[—-]\s*/g, ', ');
-}
-
-// Edge neural voices link words when they are only separated by spaces
-// (about 15ms between them) and ignore SSML <break/>. A comma is spoken as a
-// pause of about 200ms, so beginners hear each word on its own. A word that
-// already ends with punctuation keeps that pause and does not get a second comma.
-function separateWordsForLearners(text) {
-  const words = buildClearEnglishSpeechText(text).split(/\s+/).filter(Boolean);
-  if (words.length <= 1) return words[0] || '';
-  return words.map((word, index) => {
-    if (index === words.length - 1 || /[.!?,;:]$/.test(word)) return word;
-    return `${word},`;
-  }).join(' ');
 }
 
 function escapeXml(value) {
@@ -191,7 +177,7 @@ class VoiceLane {
   }
 
   async execute(job) {
-    if (!job.overwrite && fs.existsSync(job.output) && fs.statSync(job.output).size > 500) {
+    if (fs.existsSync(job.output) && fs.statSync(job.output).size > 500) {
       job.onSkip();
       return;
     }
@@ -259,16 +245,14 @@ async function main() {
     jobs.push({
       id: `en-us-${sentence.id}`,
       voice: voiceFor('en-us', sentence),
-      text: separateWordsForLearners(englishText(sentence, 'us')),
-      overwrite: FORCE_EN,
+      text: englishText(sentence, 'us'),
       output: path.join(AUDIO_ROOT, 'en-us', `${sentence.id}.m4a`),
       mark: () => catalog['en-us'].add(String(sentence.id))
     });
     jobs.push({
       id: `en-gb-${sentence.id}`,
       voice: voiceFor('en-gb', sentence),
-      text: separateWordsForLearners(englishText(sentence, 'uk')),
-      overwrite: FORCE_EN,
+      text: englishText(sentence, 'uk'),
       output: path.join(AUDIO_ROOT, 'en-gb', `${sentence.id}.m4a`),
       mark: () => catalog['en-gb'].add(String(sentence.id))
     });
