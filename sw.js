@@ -1,10 +1,10 @@
-const CACHE_NAME = 'listen-pro-v1.62';
+const CACHE_NAME = 'listen-pro-v1.63';
 const ASSETS = [
   './',
   './index.html',
   './login.html',
   './css/fonts.css',
-  './css/remixicon.css?v=7cfffbb2',
+  './css/remixicon.css?v=1e152b1a',
   './css/style.css',
   './fonts/inter-latin-wght-normal.woff2',
   './icons/icon-192.png',
