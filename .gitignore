@@ -3,5 +3,7 @@ tools/icons/node_modules/
 tools/audio/.cache/
 tools/audio/.tmp/
 tools/audio/preview/
+tools/audio/models/
+tools/audio/.venv/
 tools/audio/*.log
 .venv/
