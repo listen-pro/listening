@@ -31,6 +31,7 @@ const TOPICS = [
   { id: 'intern', scene: 'business', icon: 'ri-user-follow-line', hue: 165, name: { zh: '实习生入职', en: 'New Intern' } },
   { id: 'upward-feedback', scene: 'business', icon: 'ri-feedback-line', hue: 18, name: { zh: '向上反馈', en: 'Upward Feedback' } },
   { id: 'first-day', scene: 'business', icon: 'ri-door-open-line', hue: 138, name: { zh: '入职报到', en: 'First Day' } },
+  { id: 'branding', scene: 'business', icon: 'ri-user-voice-line', hue: 236, name: { zh: '品牌部报到', en: 'Branding Desk' } },
   { id: 'company', scene: 'business', icon: 'ri-building-4-line', hue: 78, name: { zh: '公司介绍', en: 'Our Company' } },
   { id: 'courses', scene: 'business', icon: 'ri-translate-2', hue: 262, name: { zh: '语言课程', en: 'Language Courses' } },
   { id: 'duties', scene: 'business', icon: 'ri-task-line', hue: 55, name: { zh: '工作职责', en: 'Job Duties' } },
