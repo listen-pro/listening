@@ -15,15 +15,8 @@ const PREVIEW_ROOT = path.join(ROOT, 'tools/audio/preview');
 const PREVIEW = process.argv.includes('--preview');
 const FORCE = process.argv.includes('--force');
 const PREVIEW_IDS = new Set([1506, 1152, 1849]);
-// Fixed English sentence voices. Do not swap these when adding sentences.
-const KOKORO_VOICES = {
-  'en-us-m': { voice: 'am_adam', lang: 'en-us' },
-  'en-us-f': { voice: 'af_heart', lang: 'en-us' },
-  'en-us-f2': { voice: 'af_bella', lang: 'en-us' },
-  'en-gb-m': { voice: 'bm_lewis', lang: 'en-gb' },
-  'en-gb-f': { voice: 'bf_emma', lang: 'en-gb' },
-  'en-gb-f2': { voice: 'bf_isabella', lang: 'en-gb' }
-};
+// Fixed voices for every language. English sentences are one continuous Edge
+// reading of the whole line. Do not swap these when adding sentences.
 const VOICES = {
   'en-us-m': 'en-US-AndrewNeural',
   'en-us-f': 'en-US-JennyNeural',
@@ -526,58 +519,6 @@ class VoiceLane {
   }
 }
 
-function runKokoro(manifestPath) {
-  const python = path.join(ROOT, 'tools/audio/.venv/bin/python');
-  const script = path.join(ROOT, 'tools/audio/kokoro_batch.py');
-  return new Promise((resolve, reject) => {
-    const child = spawn(python, [script, manifestPath], { stdio: ['ignore', 'inherit', 'pipe'] });
-    let stderr = '';
-    child.stderr.on('data', chunk => { stderr += chunk; });
-    child.on('error', reject);
-    child.on('close', code => {
-      if (code === 0) resolve();
-      else reject(new Error(stderr.trim() || `kokoro exited ${code}`));
-    });
-  });
-}
-
-async function synthesizeKokoro(jobs) {
-  const todo = [];
-  for (const job of jobs) {
-    if (!job.force && fs.existsSync(job.output) && fs.statSync(job.output).size > 500) {
-      job.onSkip();
-      continue;
-    }
-    const voice = KOKORO_VOICES[job.voice];
-    if (!voice) throw new Error(`no Kokoro voice for ${job.voice}`);
-    todo.push({ job, voice, wav: path.join(TMP_ROOT, `${job.id}.wav`) });
-  }
-  if (!todo.length) return;
-  ensureDir(TMP_ROOT);
-  const manifest = path.join(TMP_ROOT, 'kokoro-jobs.json');
-  fs.writeFileSync(manifest, JSON.stringify(todo.map(item => ({
-    text: item.job.text,
-    voice: item.voice.voice,
-    lang: item.voice.lang,
-    wav: item.wav
-  }))));
-  await runKokoro(manifest);
-  for (const item of todo) {
-    const tempM4a = path.join(TMP_ROOT, `${item.job.id}.m4a`);
-    try {
-      await runAfconvert(item.wav, tempM4a);
-      ensureDir(path.dirname(item.job.output));
-      fs.renameSync(tempM4a, item.job.output);
-      fs.rmSync(item.wav, { force: true });
-      item.job.onDone();
-    } catch (error) {
-      fs.rmSync(tempM4a, { force: true });
-      fs.rmSync(item.wav, { force: true });
-      item.job.onFail(error);
-    }
-  }
-}
-
 function englishOutput(accent, id) {
   const root = PREVIEW ? PREVIEW_ROOT : AUDIO_ROOT;
   return path.join(root, accent, `${id}.m4a`);
@@ -610,7 +551,6 @@ async function main() {
       voice: voiceFor('en-us', sentence),
       text: englishText(sentence, 'us'),
       output: englishOutput('en-us', sentence.id),
-      engine: 'kokoro',
       force: PREVIEW || FORCE,
       mark: () => catalog['en-us'].add(String(sentence.id))
     });
@@ -619,7 +559,6 @@ async function main() {
       voice: voiceFor('en-gb', sentence),
       text: englishText(sentence, 'uk'),
       output: englishOutput('en-gb', sentence.id),
-      engine: 'kokoro',
       force: PREVIEW || FORCE,
       mark: () => catalog['en-gb'].add(String(sentence.id))
     });
@@ -662,7 +601,6 @@ async function main() {
   let failed = 0;
   const failures = [];
   const pending = [];
-  const kokoroJobs = [];
   const total = jobs.length;
   console.log(`generating ${selected.length} sentences and ${wordMap.size} words (${total} clips)`);
 
@@ -687,17 +625,12 @@ async function main() {
         console.error(`failed ${job.output}: ${error && error.message ? error.message : error}`);
       }
     };
-    if (job.engine === 'kokoro') {
-      kokoroJobs.push(callbacks);
-      continue;
-    }
     const bucket = lanes[job.voice];
     const index = laneCursor[job.voice] % bucket.length;
     laneCursor[job.voice] += 1;
     pending.push(bucket[index].enqueue(callbacks));
   }
 
-  await synthesizeKokoro(kokoroJobs);
   await Promise.all(pending);
   if (!PREVIEW) writeCatalog(catalog);
   if (failures.length) {
