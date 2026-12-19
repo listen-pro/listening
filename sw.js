@@ -1,4 +1,4 @@
-const CACHE_NAME = 'listen-pro-v1.70';
+const CACHE_NAME = 'listen-pro-v1.74';
 const ASSETS = [
   './',
   './index.html',

@@ -87,7 +87,12 @@ function buildClearEnglishSpeechText(text) {
     .trim()
     .replace(/([,;:])\s*/g, '$1 ')
     .replace(/([.!?])\s*/g, '$1 ')
-    .replace(/\s*[—-]\s*/g, ', ');
+    // Dashes used as punctuation become a comma. A hyphen inside a word
+    // (on-boarding, co-workers, twenty-five) stays, so it is not read as two words.
+    .replace(/\s*[—–]\s*/g, ', ')
+    .replace(/\s+-\s+/g, ', ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function escapeXml(value) {
