@@ -923,6 +923,55 @@
         font-size: 16px;
       }
 
+      .remember {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        margin: 14px 0 0;
+        padding: 0 4px;
+        color: var(--text2);
+        font-size: 13px;
+        font-weight: 550;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .remember input {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        border-radius: 6px;
+        box-shadow: inset 0 0 0 1.5px var(--text3);
+        background: transparent;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex: none;
+      }
+
+      .remember input:focus-visible {
+        outline: none;
+        box-shadow:
+          inset 0 0 0 1.5px var(--primary),
+          0 0 0 4px var(--ring);
+      }
+
+      .remember input:checked {
+        background: var(--primary);
+        box-shadow: none;
+      }
+
+      .remember input:checked::after {
+        content: "";
+        width: 5px;
+        height: 8px;
+        border: solid #fff;
+        border-width: 0 2px 2px 0;
+        transform: translateY(-1px) rotate(45deg);
+      }
+
       @keyframes shake {
         0%,
         100% {
@@ -1350,6 +1399,11 @@
               <span id="errorText"></span>
             </div>
 
+            <label class="remember" for="rememberPassword">
+              <input type="checkbox" id="rememberPassword" checked />
+              <span data-i18n="remember">Remember password</span>
+            </label>
+
             <button type="submit" class="btn-login" id="btnLogin">
               <span class="btn-label" data-i18n="loginBtn">Sign in</span>
               <i class="ri-arrow-right-line btn-icon"></i>
@@ -1388,6 +1442,7 @@
             welcomeSub: "Sign in to continue your practice",
             account: "Account",
             password: "Password",
+            remember: "Remember password",
             loginBtn: "Sign in",
             footerNote:
               "Self-registration is not supported. Contact admin for an account.",
@@ -1413,6 +1468,7 @@
             welcomeSub: "登录以继续你的听力练习",
             account: "账号",
             password: "密码",
+            remember: "记住密码",
             loginBtn: "登录",
             footerNote: "本系统不支持自助注册，如需账号请联系管理员",
             errorEmptyAccount: "请输入账号",
@@ -1498,6 +1554,9 @@
             localStorage.setItem("lp_theme", light ? "dark" : "light");
             applyTheme();
           });
+
+        const rememberBox = document.getElementById("rememberPassword");
+        rememberBox.checked = Auth.rememberEnabled();
 
         // If already logged in, go to home
         const session = Auth.getSession();
@@ -1593,7 +1652,7 @@
           btnLogin.classList.add("loading");
           btnLogin.disabled = true;
 
-          Auth.login(username, password)
+          Auth.login(username, password, rememberBox.checked)
             .then(function (ok) {
               if (ok) {
                 // Success animation then redirect

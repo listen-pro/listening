@@ -3,15 +3,17 @@
  *
  * Strategy (pure frontend, GitHub Pages compatible):
  *  - users.json is the source-of-truth "cloud" password store (manually maintained)
- *  - On login: fetch users.json, verify credentials, store in sessionStorage
+ *  - On login: fetch users.json, verify credentials, store them for this visit
+ *  - If "remember password" is on, the same credentials stay in localStorage,
+ *    so the next time the app is opened the learner is still signed in
  *  - On protected pages: re-fetch users.json and verify stored creds match
- *  - sessionStorage is cleared on tab close (session-scoped, as required)
  */
 
 (function () {
   'use strict';
 
   const AUTH_KEY = 'lp_auth';
+  const REMEMBER_KEY = 'lp_remember';
 
   // Resolve the path to users.json relative to the script base
   // Works for both local file:// and GitHub Pages sub-path deployments
@@ -49,16 +51,29 @@
   /**
    * Attempt login. Returns Promise<boolean>.
    */
-  function login(username, password) {
+  function readStored(store) {
+    try {
+      const raw = store.getItem(AUTH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function login(username, password, remember) {
     return fetchUsers().then(function (users) {
       const match = users.find(function (u) {
         return u.username === username.trim() && u.password === password;
       });
       if (match) {
-        sessionStorage.setItem(AUTH_KEY, JSON.stringify({
+        const payload = JSON.stringify({
           username: match.username,
           password: match.password
-        }));
+        });
+        sessionStorage.setItem(AUTH_KEY, payload);
+        localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
+        if (remember) localStorage.setItem(AUTH_KEY, payload);
+        else localStorage.removeItem(AUTH_KEY);
         return true;
       }
       return false;
@@ -66,15 +81,16 @@
   }
 
   /**
-   * Get stored session credentials (or null).
+   * Credentials for this visit, or the ones saved by "remember password".
    */
   function getSession() {
-    try {
-      const raw = sessionStorage.getItem(AUTH_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      return null;
-    }
+    return readStored(sessionStorage) || readStored(localStorage);
+  }
+
+  function rememberEnabled() {
+    const saved = localStorage.getItem(REMEMBER_KEY);
+    if (saved === null) return true;
+    return saved === '1';
   }
 
   /**
@@ -98,7 +114,7 @@
    * Clear session and redirect to login page.
    */
   function logout() {
-    sessionStorage.removeItem(AUTH_KEY);
+    clearSession();
     redirectToLogin();
   }
 
@@ -121,6 +137,7 @@
 
   function clearSession() {
     sessionStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem(AUTH_KEY);
   }
 
   var authToastShown = false;
@@ -209,6 +226,7 @@
     guard: guard,
     verifySession: verifySession,
     getSession: getSession,
+    rememberEnabled: rememberEnabled,
     redirectToLogin: redirectToLogin,
     showAuthToastAndRedirect: showAuthToastAndRedirect,
     redirectToHome: redirectToHome
