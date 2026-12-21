@@ -25,6 +25,8 @@ const TOPICS = [
   { id: 'courses', scene: 'business', icon: 'ri-translate-2', hue: 262, name: { zh: '语言课程', en: 'Language Courses' } },
   { id: 'duties', scene: 'business', icon: 'ri-task-line', hue: 55, name: { zh: '工作职责', en: 'Job Duties' } },
   { id: 'proposal', scene: 'business', icon: 'ri-draft-line', hue: 248, name: { zh: '方案汇报', en: 'Proposal' } },
+  { id: 'proposal-help', scene: 'business', icon: 'ri-lightbulb-flash-line', hue: 42, name: { zh: '请教方案', en: 'Proposal Advice' } },
+  { id: 'friday-cover', scene: 'business', icon: 'ri-calendar-event-line', hue: 168, name: { zh: '周五代班', en: 'Friday Cover' } },
   { id: 'office-move', scene: 'business', icon: 'ri-building-2-line', hue: 220, name: { zh: '办公室搬迁', en: 'Office Move' } },
   { id: 'strategy', scene: 'business', icon: 'ri-line-chart-line', hue: 36, name: { zh: '战略研讨', en: 'Strategy' } },
   { id: 'it', scene: 'it', icon: 'ri-terminal-box-line', hue: 172, name: { zh: '研发日常', en: 'Engineering' } },
