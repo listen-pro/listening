@@ -33,5 +33,6 @@ const TOPICS = [
   { id: 'it', scene: 'it', icon: 'ri-terminal-box-line', hue: 172, name: { zh: '研发日常', en: 'Engineering' } },
   { id: 'onboarding', scene: 'it', icon: 'ri-user-add-line', hue: 128, name: { zh: '新人入职', en: 'Onboarding' } },
   { id: 'implementation', scene: 'it', icon: 'ri-route-line', hue: 290, name: { zh: '产品实施', en: 'Implementation' } },
-  { id: 'dev-share', scene: 'it', icon: 'ri-share-line', hue: 332, name: { zh: '信息共享', en: 'What We Share' } }
+  { id: 'dev-share', scene: 'it', icon: 'ri-share-line', hue: 332, name: { zh: '信息共享', en: 'What We Share' } },
+  { id: 'code-review', scene: 'it', icon: 'ri-git-pull-request-line', hue: 204, name: { zh: '代码评审', en: 'Code Review' } }
 ];
